@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة العملاء والمحافظ | عبايات نورة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+:root{
+  --ground:#F2F1EE; --card:#FFFFFF; --ink:#17181B; --muted:#55585E; --line:#DCDAD5;
+  --accent:#1F5B4E; --accent-dark:#143D34; --soft:#E3E6E2; --danger:#A32727; --warn:#9A6700;
+  --display:'Reem Kufi',sans-serif; --body:'IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.head-inner{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{margin:0;font-family:var(--display);font-size:26px;line-height:1.1}
+.brand span{font-size:13px;color:var(--muted);background:var(--soft);padding:3px 10px;border-radius:99px;font-weight:600}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;transition:.15s}
+.btn:hover{background:var(--ground)}
+.btn.fill{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.fill:hover{background:var(--accent-dark)}
+.btn.danger{border-color:#E5B7B7;color:var(--danger);background:#FFF6F6}
+.btn.danger:hover{background:var(--danger);color:#fff}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+
+/* شاشة قفل بسيطة للأدمن */
+.lock-box{max-width:400px;margin:64px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 12px 30px rgba(0,0,0,.06)}
+.lock-box h2{margin:0 0 6px;font-family:var(--display);font-size:26px}
+.lock-box p{margin:0 0 18px;color:var(--muted);font-size:14px}
+.lock-box label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px;margin-bottom:14px}
+.lock-box input{min-height:42px;padding:0 12px;border:1px solid #C8C6C1;border-radius:8px;background:#FAFAFA;width:100%}
+.err{color:var(--danger);font-size:13px;min-height:1.3em;margin:0 0 10px;font-weight:500}
+
+/* الإحصائيات */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat small{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
+.stat strong{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* شريط البحث */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px}
+.search-wrap{flex:1 1 280px;position:relative}
+.search-wrap input{width:100%;min-height:40px;padding:0 14px;border:1px solid #C8C6C1;border-radius:8px;background:#FAFAFA}
+.status-msg{font-size:13px;color:var(--muted);font-weight:500}
+
+/* جدول العملاء */
+.table-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;min-width:920px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F7F6F3;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAF9F6}
+
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill.wallet{background:#E3F1ED;color:var(--accent)}
+.pill.cart{background:#FFF4E0;color:var(--warn)}
+.pass-box{display:inline-flex;align-items:center;gap:6px;background:#F3F2EF;padding:3px 8px;border-radius:6px;font-family:monospace;font-size:13px;direction:ltr}
+.contact-line{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.contact-line a{color:var(--accent);font-weight:600}
+.cart-items{font-size:12px;color:var(--muted);margin-top:4px}
+
+.empty-state{padding:40px 20px;text-align:center;color:var(--muted)}
+.toast{position:fixed;bottom:18px;inset-inline:16px;margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:50}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brand">
+      <h1>لوحة الإدارة — نورة</h1>
+      <span>قاعدة العملاء والمحافظ</span>
+    </div>
+    <div class="actions">
+      <a href="index.html" class="btn">العودة للمتجر</a>
+      <button type="button" class="btn fill" id="refreshBtn" hidden>تحديث البيانات</button>
+      <button type="button" class="btn danger" id="lockBtn" hidden>قفل اللوحة</button>
+    </div>
+  </div>
+</header>
+
+<!-- دخول سريع للأدمن (الرمز الافتراضي للتجربة: 1234) -->
+<section class="lock-box" id="lockScreen">
+  <h2>دخول المشرف</h2>
+  <p>أدخلي رمز الدخول لعرض بيانات العملاء، المحافظ، طرق التواصل، وكلمات المرور.</p>
+  <form id="unlockForm">
+    <label for="pinInput">رمز الدخول
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="الرمز الافتراضي: 1234" required>
+    </label>
+    <p class="err" id="pinErr" role="alert"></p>
+    <button type="submit" class="btn fill" style="width:100%;min-height:42px">فتح لوحة العملاء</button>
+  </form>
+</section>
+
+<!-- محتوى لوحة العملاء -->
+<main class="wrap" id="dashboard" hidden>
+  <div class="stats">
+    <div class="stat">
+      <small>إجمالي العملاء المسجلين</small>
+      <strong id="stUsers">0</strong>
+    </div>
+    <div class="stat">
+      <small>إجمالي أرصدة المحافظ</small>
+      <strong id="stWallets">0 ر.س</strong>
+    </div>
+    <div class="stat">
+      <small>إجمالي مبالغ السلال الحالية</small>
+      <strong id="stCarts">0 ر.س</strong>
+    </div>
+    <div class="stat">
+      <small>إجمالي الطلبات المسجلة</small>
+      <strong id="stOrders">0</strong>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="ابحثي بالاسم، رقم الجوال، البريد الإلكتروني، أو كلمة المرور...">
+    </div>
+    <span class="status-msg" id="syncStatus">جاهز للمزامنة...</span>
+  </div>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم العميل</th>
+            <th>طرق التواصل</th>
+            <th>كلمة المرور</th>
+            <th>رصيد المحفظة</th>
+            <th>السلة ومبلغها</th>
+            <th>تاريخ التسجيل</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+          <tr><td colspan="8" class="empty-state">جاري تحميل بيانات العملاء...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+// إعدادات Firebase الخاصة بمتجر عبايات نورة
+const firebaseConfig = {
+  apiKey: "AIzaSyDxZuOl86Rda2wrShwVjrYlvrAPLjCCe2A",
+  authDomain: "mtjr-d960d.firebaseapp.com",
+  databaseURL: "https://mtjr-d960d-default-rtdb.firebaseio.com",
+  projectId: "mtjr-d960d",
+  storageBucket: "mtjr-d960d.firebasestorage.app",
+  messagingSenderId: "939174690789",
+  appId: "1:939174690789:web:37f0507a9e5a827a0f390c",
+  measurementId: "G-4B2KPV55EW"
+};
+
+const DB_URL = firebaseConfig.databaseURL;
+const ADMIN_PIN = "1234";
+
+const PRODUCT_NAMES = {
+  1: { name: "عباية كريب بحزام", price: 50 },
+  2: { name: "عباية كلوش رسمية", price: 70 },
+  3: { name: "عباية مطرّزة فاخرة", price: 120 },
+  4: { name: "عباية يومية خفيفة", price: 40 },
+  5: { name: "عباية سادة بأزرار", price: 50 },
+  6: { name: "عباية بأكمام واسعة", price: 70 },
+  7: { name: "عباية مطرّزة للحفلات", price: 120 },
+  8: { name: "عباية صيفية مفتوحة", price: 40 }
+};
+
+const $ = id => document.getElementById(id);
+let allUsers = [];
+let revealedPasswords = {};
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+
+async function dbRequest(path, method, payload) {
+  const clean = String(path || "").replace(/^\/+/, "");
+  const opts = { method: method || "GET", headers: { "Content-Type": "application/json" } };
+  if (payload !== undefined) opts.body = JSON.stringify(payload);
+  const res = await fetch(`${DB_URL}/${clean}.json`, opts);
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error((data && data.error) || ("خطأ اتصال: " + res.status));
+  }
+  return data;
+}
+
+function calcCartAmount(userObj) {
+  if (typeof userObj.cartTotal === "number") return userObj.cartTotal;
+  const items = Array.isArray(userObj.cart) ? userObj.cart : [];
+  return items.reduce((sum, item) => {
+    const p = PRODUCT_NAMES[item.id];
+    return sum + ((p ? p.price : 0) * (item.qty || 0));
+  }, 0);
+}
+
+function formatCartSummary(userObj) {
+  const items = Array.isArray(userObj.cart) ? userObj.cart : [];
+  const totalCount = items.reduce((s, i) => s + (i.qty || 0), 0);
+  const amount = calcCartAmount(userObj);
+  const details = items.map(i => {
+    const p = PRODUCT_NAMES[i.id];
+    return `${p ? p.name : "منتج #" + i.id} × ${i.qty}`;
+  }).join("، ");
+  return { totalCount, amount, details };
+}
+
+function formatDate(ts) {
+  if (!ts) return "—";
+  try {
+    return new Date(ts).toLocaleString("ar-YE", { dateStyle: "short", timeStyle: "short" });
+  } catch (_) {
+    return "—";
+  }
+}
+
+function renderTable() {
+  const q = ($("searchInput").value || "").trim().toLowerCase();
+  const filtered = allUsers.filter(u => {
+    if (!q) return true;
+    const hay = [
+      u.name, u.phone, u.email, u.password, u.uid
+    ].filter(Boolean).join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    $("usersBody").innerHTML = `<tr><td colspan="8" class="empty-state">لا توجد نتائج مطابقة للبحث.</td></tr>`;
+    return;
+  }
+
+  $("usersBody").innerHTML = filtered.map((u, idx) => {
+    const cartInfo = formatCartSummary(u);
+    const isShown = !!revealedPasswords[u.uid];
+    const passText = u.password ? (isShown ? u.password : "••••••••") : "غير مسجلة";
+    const walletVal = Number(u.wallet ?? 15);
+
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>
+          <strong>${u.name || "بدون اسم"}</strong>
+          <div style="font-size:12px;color:var(--muted)">${u.uid}</div>
+        </td>
+        <td>
+          <div class="contact-line">
+            ${u.phone ? `<span>📱 <a href="tel:${u.phone}">${u.phone}</a> · <a href="https://wa.me/967${u.phone}" target="_blank" rel="noopener">واتساب</a></span>` : `<span>📱 —</span>`}
+            ${u.email ? `<span>✉️ <a href="mailto:${u.email}">${u.email}</a></span>` : `<span>✉️ —</span>`}
+          </div>
+        </td>
+        <td>
+          <span class="pass-box">
+            <span>${passText}</span>
+            ${u.password ? `<button type="button" class="btn sm" data-toggle-pass="${u.uid}">${isShown ? "إخفاء" : "إظهار"}</button>` : ""}
+          </span>
+        </td>
+        <td>
+          <span class="pill wallet">💰 ${walletVal} ر.س</span>
+          <div style="margin-top:6px;display:flex;gap:4px">
+            <button type="button" class="btn sm" data-add-wallet="${u.uid}" data-amt="15">+15</button>
+            <button type="button" class="btn sm" data-add-wallet="${u.uid}" data-amt="30">+30</button>
+          </div>
+        </td>
+        <td>
+          <span class="pill cart">🛒 ${cartInfo.amount} ر.س (${cartInfo.totalCount} قطع)</span>
+          <div class="cart-items">${cartInfo.details || "السلة فارغة"}</div>
+        </td>
+        <td style="font-size:13px;color:var(--muted)">${formatDate(u.createdAt)}</td>
+        <td>
+          <button type="button" class="btn sm danger" data-del-user="${u.uid}" data-phone="${u.phone || ""}">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadAdminData() {
+  $("syncStatus").textContent = "جاري جلب البيانات من قاعدة البيانات...";
+  try {
+    const [usersRaw, ordersRaw] = await Promise.all([
+      dbRequest("users", "GET"),
+      dbRequest("orders", "GET").catch(() => null)
+    ]);
+
+    allUsers = usersRaw && typeof usersRaw === "object"
+      ? Object.entries(usersRaw).map(([key, val]) => ({ ...(val || {}), uid: (val && val.uid) || key }))
+      : [];
+
+    allUsers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const totalWallets = allUsers.reduce((sum, u) => sum + Number(u.wallet ?? 15), 0);
+    const totalCarts = allUsers.reduce((sum, u) => sum + calcCartAmount(u), 0);
+    const ordersCount = ordersRaw && typeof ordersRaw === "object" ? Object.keys(ordersRaw).length : 0;
+
+    $("stUsers").textContent = allUsers.length;
+    $("stWallets").textContent = totalWallets + " ر.س";
+    $("stCarts").textContent = totalCarts + " ر.س";
+    $("stOrders").textContent = ordersCount;
+    $("syncStatus").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-YE");
+
+    renderTable();
+  } catch (err) {
+    $("syncStatus").textContent = "تعذّر التحميل: " + err.message;
+    $("usersBody").innerHTML = `<tr><td colspan="8" class="empty-state" style="color:var(--danger)">تعذّر قراءة البيانات من قاعدة البيانات. تأكدي من أن قواعد Realtime Database تسمح بالقراءة (.read: true).<br><small>${err.message}</small></td></tr>`;
+  }
+}
+
+$("unlockForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if ($("pinInput").value.trim() !== ADMIN_PIN) {
+    $("pinErr").textContent = "رمز الدخول غير صحيح (الرمز الافتراضي: 1234).";
+    return;
+  }
+  $("pinErr").textContent = "";
+  sessionStorage.setItem("noora_admin_ok", "1");
+  $("lockScreen").hidden = true;
+  $("dashboard").hidden = false;
+  $("refreshBtn").hidden = false;
+  $("lockBtn").hidden = false;
+  loadAdminData();
+});
+
+$("lockBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("noora_admin_ok");
+  $("dashboard").hidden = true;
+  $("refreshBtn").hidden = true;
+  $("lockBtn").hidden = true;
+  $("lockScreen").hidden = false;
+  $("pinInput").value = "";
+});
+
+$("refreshBtn").addEventListener("click", loadAdminData);
+$("searchInput").addEventListener("input", renderTable);
+
+document.addEventListener("click", async e => {
+  const passBtn = e.target.closest("[data-toggle-pass]");
+  if (passBtn) {
+    const uid = passBtn.dataset.togglePass;
+    revealedPasswords[uid] = !revealedPasswords[uid];
+    renderTable();
+    return;
+  }
+
+  const walletBtn = e.target.closest("[data-add-wallet]");
+  if (walletBtn) {
+    const uid = walletBtn.dataset.addWallet;
+    const amt = Number(walletBtn.dataset.amt || 0);
+    const target = allUsers.find(u => u.uid === uid);
+    if (!target) return;
+    const nextWallet = Number(target.wallet ?? 15) + amt;
+    try {
+      await dbRequest("users/" + uid, "PATCH", { wallet: nextWallet });
+      target.wallet = nextWallet;
+      showToast(`تم تحديث محفظة ${target.name || "العميل"} إلى ${nextWallet} ر.س`);
+      loadAdminData();
+    } catch (err) {
+      showToast("خطأ في تحديث المحفظة: " + err.message);
+    }
+    return;
+  }
+
+  const delBtn = e.target.closest("[data-del-user]");
+  if (delBtn) {
+    const uid = delBtn.dataset.delUser;
+    const phone = delBtn.dataset.phone;
+    try {
+      await dbRequest("users/" + uid, "DELETE");
+      if (phone) await dbRequest("phoneIndex/" + phone, "DELETE").catch(() => {});
+      showToast("تم حذف سجل العميل");
+      loadAdminData();
+    } catch (err) {
+      showToast("تعذّر الحذف: " + err.message);
+    }
+  }
+});
+
+if (sessionStorage.getItem("noora_admin_ok") === "1") {
+  $("lockScreen").hidden = true;
+  $("dashboard").hidden = false;
+  $("refreshBtn").hidden = false;
+  $("lockBtn").hidden = false;
+  loadAdminData();
+}
+</script>
+</body>
+</html>
+```
